@@ -8,8 +8,8 @@ const { s3, BUCKET } = require("../s3");
 const { pick, ownsFolder } = require("./helpers");
 
 // The browser already encrypted the file, so S3 only ever receives ciphertext.
-// Files are buffered in memory (15 MB cap) and then sent to the bucket.
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
+// Files are buffered in memory (20 MB cap) and then sent to the bucket.
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
 const publicFields = "-objectKey";
 
 router.use(auth);
