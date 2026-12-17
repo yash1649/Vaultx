@@ -3,9 +3,10 @@ const auth = require("../middleware/auth");
 const Folder = require("../models/Folder");
 const VaultItem = require("../models/VaultItem");
 const Document = require("../models/Document");
+const Secret = require("../models/Secret");
 const { pick, ownsFolder } = require("./helpers");
 
-const KINDS = ["passwords", "documents"];
+const KINDS = ["passwords", "documents", "secrets"];
 router.use(auth);
 
 router.get("/", async (req, res, next) => {
@@ -49,7 +50,7 @@ router.delete("/:id", async (req, res, next) => {
     const folder = await Folder.findOne({ _id: id, owner: req.userId });
     if (!folder) return res.status(404).json({ error: "Not found" });
     const notEmpty =
-      (await Folder.exists({ parent: id })) || (await VaultItem.exists({ folder: id })) || (await Document.exists({ folder: id }));
+      (await Folder.exists({ parent: id })) || (await VaultItem.exists({ folder: id })) || (await Document.exists({ folder: id })) || (await Secret.exists({ folder: id }));
     if (notEmpty) return res.status(409).json({ error: "This folder isn't empty. Move or delete what's inside first." });
     await folder.deleteOne();
     res.json({ ok: true });

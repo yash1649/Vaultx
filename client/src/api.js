@@ -36,6 +36,12 @@ export const api = {
   updatePassword: (id, body) => send("PATCH")(`/passwords/${id}`, body),
   deletePassword: (id) => request(`/passwords/${id}`, { method: "DELETE" }),
 
+  listSecrets: (folder) => request(`/secrets?${query({ folder })}`),
+  addSecret: (body) => send("POST")("/secrets", body),
+  addSecrets: (folder, items) => send("POST")("/secrets", { folder, items }),
+  updateSecret: (id, body) => send("PATCH")(`/secrets/${id}`, body),
+  deleteSecret: (id) => request(`/secrets/${id}`, { method: "DELETE" }),
+
   listDocuments: (folder) => request(`/documents?${query({ folder })}`),
   uploadDocument: (form) => request("/documents", { method: "POST", form }),
   updateDocument: (id, body) => send("PATCH")(`/documents/${id}`, body),

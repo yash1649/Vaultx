@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { encryptJSON, decryptJSON } from "../crypto.js";
 import {
@@ -39,6 +39,7 @@ const EMPTY = {
   site: "",
   customSite: "",
   label: "",
+  url: "",
   username: "",
   password: "",
   notes: "",
@@ -59,6 +60,8 @@ function View({ ctx }) {
   const [open, setOpen] = useState({});
   const [form, setForm] = useState(EMPTY);
   const [editing, setEditing] = useState(null);
+  const formRef = useRef(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function load() {
     const rows = await api.listPasswords(folderId);
@@ -82,6 +85,7 @@ function View({ ctx }) {
     setOpen({});
     setEditing(null);
     setForm(EMPTY);
+    setShowPassword(false);
     run(load)();
   }, [folderId]);
 
@@ -122,9 +126,21 @@ function View({ ctx }) {
       throw new Error("Choose a website, or pick Others and type its name.");
     }
 
+    // Optional website address, used by the browser extension to fill this login on the right site.
+    let url = "";
+    if (form.url.trim()) {
+      try {
+        const raw = form.url.trim();
+        url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : "https://" + raw).origin;
+      } catch {
+        throw new Error("That website address doesn't look right. Try something like https://github.com");
+      }
+    }
+
     const nameBlob = await encryptJSON(key, {
       site,
       label: form.label.trim(),
+      url,
     });
 
     const data = {
@@ -158,6 +174,7 @@ function View({ ctx }) {
 
     setForm(EMPTY);
     setEditing(null);
+    setShowPassword(false);
     await load();
   }
 
@@ -173,9 +190,12 @@ function View({ ctx }) {
       site: knownSite ? item.site : OTHER,
       customSite: knownSite ? "" : item.site,
       label: item.label || "",
+      url: item.url || "",
     });
 
     setEditing({ id: item._id, dek: entry.dek });
+    setShowPassword(false);
+    requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
   async function copy(item) {
@@ -214,7 +234,7 @@ function View({ ctx }) {
 
   return (
     <section className="passwords-layout">
-      <form className="card password-form" onSubmit={run(save)}>
+      <form ref={formRef} className="card password-form" onSubmit={run(save)}>
         <div className="section-heading">
           <div>
             <p className="eyebrow">
@@ -255,6 +275,19 @@ function View({ ctx }) {
         )}
 
         <label>
+          Website address <span className="optional-label">OPTIONAL</span>
+          <input
+            value={form.url}
+            onChange={set("url")}
+            placeholder="https://github.com"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck="false"
+          />
+          <span className="field-hint">Lets the VaultX browser extension fill this login on the right site.</span>
+        </label>
+
+        <label>
           Label <span className="optional-label">OPTIONAL</span>
           <input
             value={form.label}
@@ -280,13 +313,27 @@ function View({ ctx }) {
 
         <label>
           Password
-          <input
-            value={form.password}
-            onChange={set("password")}
-            required
-            autoComplete="off"
-            placeholder="Enter password"
-          />
+          <div style={{ display: "flex", gap: 8 }}>
+            <input
+              type={showPassword ? "text" : "password"}
+              className="no-native-reveal"
+              value={form.password}
+              onChange={set("password")}
+              required
+              autoComplete="new-password"
+              placeholder="Enter password"
+              style={{ flex: 1, minWidth: 0 }}
+            />
+            <button
+              type="button"
+              className="ghost small"
+              onClick={() => setShowPassword((current) => !current)}
+              aria-pressed={showPassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </label>
 
         <label>
@@ -329,6 +376,7 @@ function View({ ctx }) {
               onClick={() => {
                 setEditing(null);
                 setForm(EMPTY);
+                setShowPassword(false);
               }}
             >
               Cancel

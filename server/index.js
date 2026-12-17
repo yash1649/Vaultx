@@ -12,6 +12,7 @@ app.use("/api/auth", require("./routes/auth"));
 app.use("/api/folders", require("./routes/folders"));
 app.use("/api/passwords", require("./routes/passwords"));
 app.use("/api/documents", require("./routes/documents"));
+app.use("/api/secrets", require("./routes/secrets"));
 
 app.use((err, _req, res, _next) => {
   console.error(err);

@@ -2,7 +2,16 @@ import { useState, useEffect } from "react";
 import Auth from "./components/Auth.jsx";
 import Passwords from "./components/Passwords.jsx";
 import Documents from "./components/Documents.jsx";
+import Secrets from "./components/Secrets.jsx";
+import SecurityReport from "./components/SecurityReport.jsx";
 import { setToken } from "./api.js";
+
+const PAGES = {
+  passwords: { title: "Passwords", eyebrow: "PRIVATE STORAGE / 01", desc: "Your credentials, secured in one place." },
+  documents: { title: "Documents", eyebrow: "PRIVATE STORAGE / 02", desc: "Your private files, secured in one place." },
+  secrets: { title: "Dev secrets", eyebrow: "DEVELOPER TOOLS / 01", desc: "API keys, tokens and .env files, grouped by project and environment." },
+  reports: { title: "Security reports", eyebrow: "DEVELOPER TOOLS / 02", desc: "Find breached, weak, reused and outdated passwords." },
+};
 
 export default function App() {
   // The encryption key lives only in memory: refreshing the page locks the vault.
@@ -59,6 +68,28 @@ export default function App() {
             {tab === "documents" && <span className="nav-indicator" />}
           </button>
 
+          <div className="sidebar-label sub">TOOLS</div>
+
+          <button
+            className={`nav-item ${tab === "secrets" ? "on" : ""}`}
+            onClick={() => setTab("secrets")}
+            aria-current={tab === "secrets" ? "page" : undefined}
+          >
+            <span className="nav-icon" aria-hidden="true">$</span>
+            <span>Dev secrets</span>
+            {tab === "secrets" && <span className="nav-indicator" />}
+          </button>
+
+          <button
+            className={`nav-item ${tab === "reports" ? "on" : ""}`}
+            onClick={() => setTab("reports")}
+            aria-current={tab === "reports" ? "page" : undefined}
+          >
+            <span className="nav-icon" aria-hidden="true">◎</span>
+            <span>Security reports</span>
+            {tab === "reports" && <span className="nav-indicator" />}
+          </button>
+
           <div className="coming-soon">
             <div className="coming-soon-heading">
               <span>Coming soon</span>
@@ -66,29 +97,10 @@ export default function App() {
             </div>
 
             <ul className="coming-soon-features">
-              <li><button
-                className={`nav-item ${tab === ""}`}
-              >
-                <span className="nav-icon" aria-hidden="true">▤</span>
-                Secrets manager <span>ENV, API keys</span>
-                {tab === "documents" && <span className="nav-indicator" />}
-              </button></li>
-              <li><button
-                className={`nav-item ${tab === ""}`}
-              >
-                <span className="nav-icon" aria-hidden="true">▤</span>
-                 Browser extension<span>authofill </span>
-                {tab === "documents" && <span className="nav-indicator" />}
-              </button></li>
-              <li><button
-                className={`nav-item ${tab === ""}`}
-              >
-                <span className="nav-icon" aria-hidden="true">▤</span>
-                Breach & security reports
-                {tab === "documents" && <span className="nav-indicator" />}
-              </button></li>
-
-
+              <li>
+                <span className="soon-title">Browser extension</span>
+                <span>autofill</span>
+              </li>
             </ul>
           </div>
 
@@ -108,7 +120,7 @@ export default function App() {
           <div className="breadcrumb">
             <span className="breadcrumb-muted">Vault</span>
             <span className="breadcrumb-separator">/</span>
-            <span>{tab === "passwords" ? "Passwords" : "Documents"}</span>
+            <span>{PAGES[tab].title}</span>
           </div>
 
 
@@ -144,13 +156,9 @@ export default function App() {
         <main className="main-content">
           <div className="page-heading">
             <div>
-              <p className="eyebrow">PRIVATE STORAGE / 01</p>
-              <h1>{tab === "passwords" ? "Passwords" : "Documents"}</h1>
-              <p className="page-description">
-                {tab === "passwords"
-                  ? "Your credentials, secured in one place."
-                  : "Your private files, secured in one place."}
-              </p>
+              <p className="eyebrow">{PAGES[tab].eyebrow}</p>
+              <h1>{PAGES[tab].title}</h1>
+              <p className="page-description">{PAGES[tab].desc}</p>
             </div>
             <div className="encryption-badge">
               <span className="status-dot" />
@@ -159,11 +167,10 @@ export default function App() {
           </div>
 
           <div className="content-panel">
-            {tab === "passwords" ? (
-              <Passwords encKey={session.encKey} />
-            ) : (
-              <Documents encKey={session.encKey} />
-            )}
+            {tab === "passwords" && <Passwords encKey={session.encKey} />}
+            {tab === "documents" && <Documents encKey={session.encKey} />}
+            {tab === "secrets" && <Secrets encKey={session.encKey} />}
+            {tab === "reports" && <SecurityReport encKey={session.encKey} />}
           </div>
         </main>
       </section>

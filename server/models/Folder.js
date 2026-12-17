@@ -7,7 +7,7 @@ const mongoose = require("mongoose");
 const folderSchema = new mongoose.Schema(
   {
     owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    kind: { type: String, enum: ["passwords", "documents"], required: true },
+    kind: { type: String, enum: ["passwords", "documents", "secrets"], required: true },
     parent: { type: mongoose.Schema.Types.ObjectId, ref: "Folder", default: null, index: true },
     nameBlob: { type: String, required: true },
     keyBlob: { type: String, required: true },
